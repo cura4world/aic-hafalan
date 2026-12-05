@@ -1,5 +1,5 @@
 // Ayat Hafalan — offline cache. Naikkan VERSION setiap kali isi diubah.
-const VERSION = "v5";
+const VERSION = "v6";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

@@ -1,0 +1,17 @@
+{
+  "name": "Ayat Hafalan One-to-One · 일대일 암송말씀",
+  "short_name": "Ayat Hafalan",
+  "description": "Kartu ayat hafalan One-to-One — Antioch Indonesian Community",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2b2278",
+  "theme_color": "#2b2278",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

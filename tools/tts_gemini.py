@@ -26,8 +26,8 @@ MODELS = [
 ]
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 INSTRUCTION = (
-    "Bacakan teks berikut dalam bahasa Indonesia dengan jelas, tenang, dan agak pelan, "
-    "seperti membacakan ayat Alkitab untuk dihafalkan:"
+    "Bacakan teks berikut dalam bahasa Indonesia dengan jelas dan wajar, "
+    "dengan kecepatan bicara normal seperti rekaman pembacaan Alkitab pada umumnya:"
 )
 
 # ---------- 숫자 → 인도네시아어 ----------

@@ -85,6 +85,15 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
 .tb{font-family:"Source Serif 4",Georgia,serif;font-size:calc(clamp(22px,6.1vw,25px)*var(--k,1));line-height:1.6;margin:0}
 .ko{font-family:"Gowun Batang",serif;font-size:calc(clamp(18px,5vw,20px)*var(--k,1));line-height:1.75;margin:0}
 sup{font-family:"Pretendard Variable",sans-serif;font-size:.6em;font-weight:700;color:var(--lav);margin-right:2px}
+.say{display:inline-grid;place-items:center;vertical-align:-.32em;width:40px;height:40px;margin-left:6px;padding:0;border:0;border-radius:50%;background:var(--lesbg);color:var(--indigo);text-shadow:none;box-shadow:inset 0 0 0 1px var(--lesline)}
+.say svg{width:21px;height:21px}
+.say .i-pause,.say .i-load{display:none}
+.say[data-s=play]{background:var(--indigo);color:var(--card)}
+.say[data-s=play] .i-spk{display:none}.say[data-s=play] .i-pause{display:block}
+.say[data-s=load] .i-spk{display:none}.say[data-s=load] .i-load{display:block;animation:spin 1s linear infinite}
+.say[data-s=err]{color:#c0392b}
+@keyframes spin{to{transform:rotate(360deg)}}
+.practice .v .say{color:var(--indigo)}.practice .v .say[data-s=play]{color:var(--card)}
 .ver{display:inline-block;margin-top:8px;font-size:clamp(12.5px,3.4vw,14px);font-weight:700;letter-spacing:.03em;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
 .sep{display:flex;align-items:center;gap:10px;margin:calc(18px*var(--k,1)) 0 calc(12px*var(--k,1));color:var(--lav)}
 .sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -174,7 +183,7 @@ pager.innerHTML=DATA.map((d,i)=>`
     <span class="count">${i+1} / ${DATA.length}</span></div>
    <p class="lt"><span>${esc(d.lt[0])}</span><span class="lk">${esc(d.lt[1])}</span></p></div>
    <div class="refrow"><h2 class="ref">${esc(d.ref)}</h2><span class="ver">TB</span></div>
-   <p class="tb v">${verses(d.tb,d.multi)}</p>
+   <p class="tb v">${verses(d.tb,d.multi)}⁠<button class="say" type="button" data-s="idle" aria-label="Dengarkan · 듣기"><svg class="i-spk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-load" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg></button></p>
    <div class="sep"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.5 3h3v6h6v3h-6v9h-3v-9h-6V9h6z"/></svg></div>
    <div class="kref"><b>${esc(d.kref)}</b><span class="ver" style="margin:0">우리말성경</span></div>
    <p class="ko v">${verses(d.wm,d.multi)}</p>
@@ -192,7 +201,7 @@ const sync=()=>{
  $("hafal").setAttribute("aria-pressed",!!store[cur]);
  try{localStorage.setItem("aic-last",cur)}catch(e){}
 };
-let t;pager.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(pager.scrollLeft/pager.clientWidth);if(i!==cur){cards[cur].classList.remove("peek");cur=i;sync()}},60)},{passive:true});
+let t;pager.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(pager.scrollLeft/pager.clientWidth);if(i!==cur){cards[cur].classList.remove("peek");stopSay();cur=i;sync()}},60)},{passive:true});
 $("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
 document.addEventListener("keydown",e=>{if($("sheet").classList.contains("open")){if(e.key==="Escape")closeIdx();return}if(e.key==="ArrowLeft")go(cur-1);if(e.key==="ArrowRight")go(cur+1)});
 $("practice").onclick=e=>{const on=document.body.classList.toggle("practice");e.currentTarget.setAttribute("aria-pressed",on);cards.forEach(c=>c.classList.remove("peek"))};
@@ -212,9 +221,27 @@ const openIdx=()=>{renderList();$("sheet").classList.add("open");const c=$("list
 const closeIdx=()=>{$("sheet").classList.remove("open");$("openIdx").focus()};
 $("openIdx").onclick=openIdx;$("closeIdx").onclick=closeIdx;
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeIdx()});
-const jump=i=>{pager.scrollLeft=i*pager.clientWidth;cards[cur].classList.remove("peek");cur=i;sync()};
+const jump=i=>{pager.scrollLeft=i*pager.clientWidth;cards[cur].classList.remove("peek");if(i!==cur)stopSay();cur=i;sync()};
 $("list").addEventListener("click",e=>{const b=e.target.closest(".it");if(!b)return;$("sheet").classList.remove("open");jump(+b.dataset.i)});
 
+const SAY=true;
+let player=null,playIdx=-1;
+const sayBtn=i=>cards[i]&&cards[i].querySelector(".say");
+const setSay=(i,s)=>{const b=sayBtn(i);if(b)b.dataset.s=s};
+const stopSay=()=>{if(player){try{player.pause()}catch(e){}player=null}if(playIdx>=0)setSay(playIdx,"idle");playIdx=-1};
+const toggleSay=i=>{
+ if(playIdx===i&&player){if(player.paused){player.play().catch(()=>setSay(i,"err"))}else{player.pause()}return}
+ stopSay();
+ const url="audio/"+String(i+1).padStart(2,"0")+".mp3";
+ const a=new Audio(url);a.preload="auto";player=a;playIdx=i;setSay(i,"load");
+ a.addEventListener("playing",()=>{if(player===a)setSay(i,"play")});
+ a.addEventListener("pause",()=>{if(player===a&&!a.ended)setSay(i,"idle")});
+ a.addEventListener("ended",()=>{if(player===a){player=null;playIdx=-1}setSay(i,"idle")});
+ a.addEventListener("error",()=>{if(player===a){player=null;playIdx=-1}setSay(i,"err")});
+ a.play().catch(()=>{if(player===a){player=null;playIdx=-1}setSay(i,"err")});
+ try{fetch(url).catch(()=>{})}catch(e){}
+};
+if(SAY)pager.addEventListener("click",e=>{const b=e.target.closest(".say");if(!b)return;e.stopPropagation();toggleSay(+b.closest(".card").dataset.i)},true);
 const fitOne=(h,min)=>{h.style.fontSize="";let f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth+1&&f>min){f-=.25;h.style.fontSize=f+"px"}};
 const fitTitle=()=>{fitOne($("ttl"),15);fitOne(document.querySelector(".brand b"),14)};
 const fit=()=>{fitTitle();cards.forEach(c=>{const s=c.querySelector(".scroll");let k=1;c.style.setProperty("--k",k);while(s.scrollHeight>s.clientHeight+1&&k>0.76){k=+(k-0.03).toFixed(2);c.style.setProperty("--k",k)}c.classList.toggle("more",s.scrollHeight>s.clientHeight+1)})};

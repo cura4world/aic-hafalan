@@ -26,8 +26,8 @@ MODELS = [
 ]
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 INSTRUCTION = (
-    "Bacakan teks berikut dalam bahasa Indonesia dengan jelas dan wajar, "
-    "dengan kecepatan bicara normal seperti rekaman pembacaan Alkitab pada umumnya:"
+    "Bacakan teks berikut dalam bahasa Indonesia dengan tempo bicara sehari-hari yang lancar dan alami, "
+    "tanpa jeda panjang dan tanpa memanjangkan kata:"
 )
 
 # ---------- 숫자 → 인도네시아어 ----------

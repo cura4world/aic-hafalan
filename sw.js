@@ -1,5 +1,5 @@
 // Ayat Hafalan — offline cache. Naikkan VERSION setiap kali isi diubah.
-const VERSION = "v13";
+const VERSION = "v14";
 const AUDIO_CACHE = "audio-v3"; // suara ayat; tidak dihapus saat VERSION naik
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {

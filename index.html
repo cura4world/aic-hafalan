@@ -109,29 +109,41 @@ sup{font-family:"Pretendard Variable",sans-serif;font-size:.6em;font-weight:700;
 <main class="pager" id="pager" aria-label="Kartu ayat hafalan"></main>
 
 <style>
-.bar{padding:4px max(10px,env(safe-area-inset-left)) 8px;display:grid;gap:6px}
+.bar{position:relative;padding:2px max(10px,env(safe-area-inset-left)) 8px;display:grid;gap:6px}
 .row{display:flex;gap:6px}
-.nav,.med{flex:none;width:48px;height:42px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
-.nav svg{width:22px;height:22px}
-.nav:disabled{opacity:.35}
-.media{flex:1;display:flex;gap:6px;justify-content:center}
-.med{flex:1;width:auto;max-width:96px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.24)}
-.med svg{width:22px;height:22px}
-.med.on{background:#fff;color:#2b2278;border-color:#fff}
+.player{justify-content:space-between;align-items:center;padding:0}
+.pb{flex:none;display:grid;place-items:center;padding:0;border:0;background:transparent;color:#fff;border-radius:50%}
+.pb:disabled{opacity:.35}
+.pb.side{width:44px;height:44px;color:rgba(255,255,255,.55)}
+.pb.side svg{width:24px;height:24px}
+.pb.side.on,#mrep[data-m=all],#mrep[data-m=one]{color:#9fe3a4}
+.pb.skip{width:56px;height:56px;border-radius:14px}
+.pb.skip svg{width:38px;height:38px}
+.mid{display:flex;align-items:center;gap:clamp(14px,6vw,30px)}
+.pb.big{width:60px;height:60px;background:linear-gradient(135deg,#9fe3a4,#8f8cc8 60%,#6f6bb0);padding:3px}
+.pb.big span{width:100%;height:100%;border-radius:50%;background:#2b2278;display:grid;place-items:center}
+.pb.big svg{width:28px;height:28px}
+.pb.big .i-pa,.pb.big.is-play .i-pl{display:none}.pb.big.is-play .i-pa{display:block}
+.pb.big .i-pl{margin-left:3px}
+#mrep .i-one,#mrep .i-once,#mrep[data-m=one] .i-all,#mrep[data-m=once] .i-all{display:none}
+#mrep[data-m=one] .i-one,#mrep[data-m=once] .i-once{display:block}
+.toast{position:absolute;left:50%;bottom:100%;transform:translate(-50%,6px);margin-bottom:4px;background:rgba(14,11,38,.92);color:#fff;font-size:14px;font-weight:600;padding:7px 14px;border-radius:999px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 .tog{flex:1;height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;font-size:clamp(14px,3.9vw,16px);font-weight:700;line-height:1.12;padding:0 4px}
 .tog small{display:block;font-weight:500;opacity:.85;font-size:clamp(11.5px,3.2vw,13px);margin-top:1px}
 .tog[aria-pressed=true]{background:#fff;color:#2b2278;border-color:#fff}
 #hafal[aria-pressed=true]{background:#5fcf6a;border-color:#5fcf6a;color:#0d2a10}
 </style>
 <nav class="bar">
- <div class="row">
-  <button class="nav" id="prev" aria-label="Sebelumnya / 이전"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <div class="media">
-   <button class="med" id="mplay" aria-label="Putar / 재생"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
-   <button class="med" id="mpause" aria-label="Jeda / 일시정지"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
-   <button class="med" id="mstop" aria-label="Berhenti / 정지"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></button>
+ <div class="toast" id="toast" role="status" aria-live="polite"></div>
+ <div class="row player">
+  <button class="pb skip" id="prev" aria-label="Sebelumnya / 이전"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 4.6v14.8a1 1 0 0 1-1.53.85L4.9 13.7a2 2 0 0 1 0-3.4L15.47 3.75A1 1 0 0 1 17 4.6z"/></svg></button>
+  <div class="mid">
+  <button class="pb side" id="mshuf" aria-pressed="false" aria-label="Acak / 셔플"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3.5c2 0 3.2 1 4.3 2.7l2.4 3.6C14.3 14 15.5 15 17.5 15H21M18 12l3 3-3 3M3 18h3.5c1.3 0 2.3-.4 3.1-1.2M14.4 7.2c.8-.8 1.8-1.2 3.1-1.2H21M18 3l3 3-3 3"/></svg></button>
+  <button class="pb big" id="mplay" aria-label="Putar / 재생"><span><svg class="i-pl" viewBox="0 0 24 24" fill="#fff"><path d="M7 5.2v13.6a1 1 0 0 0 1.52.85l10.6-6.8a1 1 0 0 0 0-1.7L8.52 4.35A1 1 0 0 0 7 5.2z"/></svg><svg class="i-pa" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></span></button>
+  <button class="pb side" id="mrep" data-m="once" aria-label="Ulangi / 반복"><svg class="i-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg><svg class="i-one" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/><path d="M11.2 10.2l1.3-.9v5.4" stroke-width="1.8"/></svg><svg class="i-once" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h14M13 7l5 5-5 5M21 5v14"/></svg></button>
   </div>
-  <button class="nav" id="next" aria-label="Berikutnya / 다음"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="pb skip" id="next" aria-label="Berikutnya / 다음"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.6v14.8a1 1 0 0 0 1.53.85L19.1 13.7a2 2 0 0 0 0-3.4L8.53 3.75A1 1 0 0 0 7 4.6z"/></svg></button>
  </div>
  <div class="row">
   <button class="tog" id="practice" aria-pressed="false">Latihan<small>가리고 외우기</small></button>
@@ -206,8 +218,7 @@ const sync=()=>{
  $("hafal").setAttribute("aria-pressed",!!store[cur]);
  try{localStorage.setItem("aic-last",cur)}catch(e){}
 };
-let t;pager.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(pager.scrollLeft/pager.clientWidth);if(i!==cur){cards[cur].classList.remove("peek");stopSay();cur=i;sync()}},60)},{passive:true});
-$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
+let t;pager.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(pager.scrollLeft/pager.clientWidth);if(i!==cur){cards[cur].classList.remove("peek");cur=i;sync();onCard()}},60)},{passive:true});
 document.addEventListener("keydown",e=>{if($("sheet").classList.contains("open")){if(e.key==="Escape")closeIdx();return}if(e.key==="ArrowLeft")go(cur-1);if(e.key==="ArrowRight")go(cur+1)});
 $("practice").onclick=e=>{const on=document.body.classList.toggle("practice");e.currentTarget.setAttribute("aria-pressed",on);cards.forEach(c=>c.classList.remove("peek"))};
 cards.forEach(c=>c.addEventListener("click",()=>{if(document.body.classList.contains("practice"))c.classList.toggle("peek")}));
@@ -226,30 +237,48 @@ const openIdx=()=>{renderList();$("sheet").classList.add("open");const c=$("list
 const closeIdx=()=>{$("sheet").classList.remove("open");$("openIdx").focus()};
 $("openIdx").onclick=openIdx;$("closeIdx").onclick=closeIdx;
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeIdx()});
-const jump=i=>{pager.scrollLeft=i*pager.clientWidth;cards[cur].classList.remove("peek");if(i!==cur)stopSay();cur=i;sync()};
+const jump=i=>{pager.scrollLeft=i*pager.clientWidth;cards[cur].classList.remove("peek");const ch=i!==cur;cur=i;sync();if(ch)onCard()};
 $("list").addEventListener("click",e=>{const b=e.target.closest(".it");if(!b)return;$("sheet").classList.remove("open");jump(+b.dataset.i)});
 
 const SAY=true;
-let player=null,playIdx=-1;
+let player=null,playIdx=-1,shuf=false,rep="once",played=new Set();
+try{shuf=localStorage.getItem("aic-shuf")==="1";rep=localStorage.getItem("aic-rep")||"once"}catch(e){}
+if(!["once","all","one"].includes(rep))rep="once";
 const sayBtn=i=>cards[i]&&cards[i].querySelector(".say");
-const media=()=>{const mine=player&&playIdx===cur,pl=mine&&!player.paused,pa=mine&&player.paused;$("mplay").classList.toggle("on",!!pl);$("mpause").classList.toggle("on",!!pa)};
+const media=()=>{const on=!!(player&&!player.paused);$("mplay").classList.toggle("is-play",on);$("mplay").setAttribute("aria-label",on?"Jeda / 일시정지":"Putar / 재생");
+ $("mshuf").classList.toggle("on",shuf);$("mshuf").setAttribute("aria-pressed",shuf);$("mrep").dataset.m=rep};
 const setSay=(i,s)=>{const b=sayBtn(i);if(b)b.dataset.s=s;media()};
+const toast=msg=>{const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),1600)};
 const stopSay=()=>{const p=player;player=null;if(p){try{p.pause()}catch(e){}}if(playIdx>=0)setSay(playIdx,"idle");playIdx=-1;media()};
-const toggleSay=i=>{
- if(playIdx===i&&player){if(player.paused){player.play().catch(()=>setSay(i,"err"))}else{player.pause()}return}
+const nextIdx=from=>{
+ if(rep==="one")return from;
+ if(shuf){let left=DATA.map((_,k)=>k).filter(k=>!played.has(k)&&k!==from);
+  if(!left.length){if(rep==="once")return -1;played=new Set([from]);left=DATA.map((_,k)=>k).filter(k=>k!==from)}
+  return left[Math.floor(Math.random()*left.length)]}
+ if(from+1<DATA.length)return from+1;
+ return rep==="all"?0:-1};
+const playCard=i=>{
  stopSay();
  const url="audio/"+String(i+1).padStart(2,"0")+".mp3";
- const a=new Audio(url);a.preload="auto";player=a;playIdx=i;setSay(i,"load");
+ const a=new Audio(url);a.preload="auto";player=a;playIdx=i;played.add(i);setSay(i,"load");
  a.addEventListener("playing",()=>{if(player===a)setSay(i,"play")});
  a.addEventListener("pause",()=>{if(player===a&&!a.ended)setSay(i,"idle")});
- a.addEventListener("ended",()=>{if(player===a){player=null;playIdx=-1}setSay(i,"idle")});
+ a.addEventListener("ended",()=>{if(player!==a)return;const n=nextIdx(i);if(n<0){player=null;playIdx=-1;played=new Set();setSay(i,"idle");return}
+  if(n===i){a.currentTime=0;a.play().catch(()=>setSay(i,"err"));return}
+  playIdx=n;if(n!==cur)jump(n);playCard(n)});
  a.addEventListener("error",()=>{if(player===a){player=null;playIdx=-1}setSay(i,"err")});
  a.play().catch(()=>{if(player===a){player=null;playIdx=-1}setSay(i,"err")});
  try{fetch(url).catch(()=>{})}catch(e){}
 };
-$("mplay").onclick=()=>{if(player&&playIdx===cur){if(player.paused)player.play().catch(()=>setSay(cur,"err"))}else toggleSay(cur)};
-$("mpause").onclick=()=>{if(player&&playIdx===cur&&!player.paused)player.pause()};
-$("mstop").onclick=()=>{stopSay()};
+const toggleSay=i=>{if(player&&playIdx===i){if(player.paused)player.play().catch(()=>setSay(i,"err"));else player.pause();return}played=new Set();playCard(i)};
+// card changed by hand (swipe, arrows, list): stop audio; only the play button starts it
+const onCard=()=>{if(!player)return;if(playIdx===cur)return;stopSay()};
+$("mplay").onclick=()=>toggleSay(cur);
+$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
+$("mshuf").onclick=()=>{shuf=!shuf;played=new Set(player?[playIdx]:[]);try{localStorage.setItem("aic-shuf",shuf?"1":"0")}catch(e){}media();toast(shuf?"Acak · 셔플":"Berurutan · 순서대로")};
+$("mrep").onclick=()=>{rep={once:"all",all:"one",one:"once"}[rep];try{localStorage.setItem("aic-rep",rep)}catch(e){}media();
+ toast({once:"Sampai akhir sekali · 처음부터 끝까지 한 번",all:"Ulangi semua · 전체 반복",one:"Ulangi satu ayat · 한 구절 반복"}[rep])};
+media();
 if(SAY)pager.addEventListener("click",e=>{const b=e.target.closest(".say");if(!b)return;e.stopPropagation();toggleSay(+b.closest(".card").dataset.i)},true);
 const fitOne=(h,min)=>{h.style.fontSize="";let f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth+1&&f>min){f-=.25;h.style.fontSize=f+"px"}};
 const fitTitle=()=>{fitOne($("ttl"),15)};

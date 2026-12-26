@@ -75,14 +75,16 @@ button:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
 .ko{font-family:"Gowun Batang",serif;font-size:calc(clamp(18px,5vw,20px)*var(--k,1));line-height:1.75;margin:0}
 sup{font-family:"Pretendard Variable",sans-serif;font-size:.6em;font-weight:700;color:var(--lav);margin-right:2px}
 .say{display:inline-grid;place-items:center;vertical-align:-.18em;width:32px;height:32px;margin-left:5px;padding:0;border:0;border-radius:50%;background:var(--lesbg);color:var(--indigo);text-shadow:none;box-shadow:inset 0 0 0 1px var(--lesline)}
-.say svg{width:17px;height:17px}
+.say svg,.cpy svg{width:17px;height:17px}
+.cpy{display:inline-grid;place-items:center;vertical-align:-.18em;width:32px;height:32px;margin-left:6px;padding:0;border:0;border-radius:50%;background:var(--lesbg);color:var(--indigo);text-shadow:none;box-shadow:inset 0 0 0 1px var(--lesline)}
+.cpy .i-ok,.cpy.ok .i-cp{display:none}.cpy.ok .i-ok{display:block}.cpy.ok{color:var(--green)}
 .say .i-pause,.say .i-load{display:none}
 .say[data-s=play]{background:var(--indigo);color:var(--card)}
 .say[data-s=play] .i-spk{display:none}.say[data-s=play] .i-pause{display:block}
 .say[data-s=load] .i-spk{display:none}.say[data-s=load] .i-load{display:block;animation:spin 1s linear infinite}
 .say[data-s=err]{color:#c0392b}
 @keyframes spin{to{transform:rotate(360deg)}}
-.practice .v .say{color:var(--indigo)}.practice .v .say[data-s=play]{color:var(--card)}
+.practice .v .say,.practice .v .cpy{color:var(--indigo)}.practice .v .cpy.ok{color:var(--green)}.practice .v .say[data-s=play]{color:var(--card)}
 .ver{display:inline-block;margin-top:8px;font-size:clamp(12.5px,3.4vw,14px);font-weight:700;letter-spacing:.03em;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
 .sep{display:flex;align-items:center;gap:10px;margin:calc(18px*var(--k,1)) 0 calc(12px*var(--k,1));color:var(--lav)}
 .sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -200,7 +202,7 @@ pager.innerHTML=DATA.map((d,i)=>`
     <span class="count">${i+1} / ${DATA.length}</span></div>
    <p class="lt"><span>${esc(d.lt[0])}</span><span class="lk">${esc(d.lt[1])}</span></p></div>
    <div class="refrow"><h2 class="ref">${esc(d.ref)}</h2><span class="ver">TB</span></div>
-   <p class="tb v">${verses(d.tb,d.multi)}⁠<button class="say" type="button" data-s="idle" aria-label="Dengarkan · 듣기"><svg class="i-spk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-load" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg></button></p>
+   <p class="tb v">${verses(d.tb,d.multi)}⁠<button class="say" type="button" data-s="idle" aria-label="Dengarkan · 듣기"><svg class="i-spk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-load" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg></button>⁠<button class="cpy" type="button" aria-label="Salin ayat · 말씀 복사"><svg class="i-cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></p>
    <div class="sep"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.5 3h3v6h6v3h-6v9h-3v-9h-6V9h6z"/></svg></div>
    <div class="kref"><b>${esc(d.kref)}</b><span class="ver" style="margin:0">우리말성경</span></div>
    <p class="ko v">${verses(d.wm,d.multi)}</p>
@@ -280,6 +282,10 @@ $("mshuf").onclick=()=>{shuf=!shuf;played=new Set(player?[playIdx]:[]);try{local
 $("mrep").onclick=()=>{rep={once:"all",all:"one",one:"single",single:"once"}[rep];try{localStorage.setItem("aic-rep",rep)}catch(e){}media();
  toast({once:"Sampai akhir sekali · 처음부터 끝까지 한 번",all:"Ulangi semua · 전체 반복",one:"Ulangi satu ayat · 한 구절 반복",single:"Satu ayat saja · 한 구절만 듣기"}[rep])};
 media();
+const copyText=async s=>{try{await navigator.clipboard.writeText(s);return true}catch(e){}try{const ta=document.createElement("textarea");ta.value=s;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:-1000px;opacity:0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok}catch(e){return false}};
+pager.addEventListener("click",async e=>{const b=e.target.closest(".cpy");if(!b)return;e.stopPropagation();const d=DATA[+b.closest(".card").dataset.i];
+ const txt=d.ref+" "+d.tb.map(x=>fixq(x[1])).join(" ");const ok=await copyText(txt);
+ if(ok){b.classList.add("ok");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("ok"),1500);toast("Disalin · 복사했어요")}else toast("Tidak bisa disalin · 복사하지 못했어요")},true);
 if(SAY)pager.addEventListener("click",e=>{const b=e.target.closest(".say");if(!b)return;e.stopPropagation();toggleSay(+b.closest(".card").dataset.i)},true);
 const fitOne=(h,min)=>{h.style.fontSize="";let f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth+1&&f>min){f-=.25;h.style.fontSize=f+"px"}};
 const fitTitle=()=>{fitOne($("ttl"),15)};

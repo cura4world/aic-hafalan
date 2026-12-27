@@ -1,9 +1,9 @@
 // Ayat Hafalan — offline cache. Naikkan VERSION setiap kali isi diubah.
-const VERSION = "v17";
+const VERSION = "v18"; // samakan dengan APPV di index.html
 const AUDIO_CACHE = "audio-v3"; // suara ayat; tidak dihapus saat VERSION naik
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== AUDIO_CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -43,7 +43,8 @@ self.addEventListener("fetch", e => {
     e.respondWith(audioResponse(req));
   } else if (url.origin === location.origin) {
     // halaman: coba jaringan dulu supaya versi baru cepat terlihat, cadangan dari cache
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; }).catch(() => caches.match(req).then(r => r || caches.match("./index.html"))));
+    // no-cache: selalu tanya server, jangan pakai salinan browser (GitHub Pages menyimpan 10 menit)
+    e.respondWith(fetch(req, { cache: "no-cache" }).then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return res; }).catch(() => caches.match(req).then(r => r || caches.match("./index.html"))));
   } else if (/fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/.test(url.host)) {
     // huruf: cache dulu
     e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; })));
